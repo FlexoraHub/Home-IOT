@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Room Control</title>
+  <style>
+    :root {
+      --primary: #0340ab;
+      --primary-light: #e8f0fe;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    header {
+      background: var(--primary); color: #fff; padding: 20px;
+      border-radius: 16px; margin-bottom: 20px; box-shadow: 0 6px 18px rgba(3,64,171,0.2);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    .status-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+      background: #4ade80; margin-right: 6px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.2s;
+      border: 2px solid transparent;
+    }
+    .card.active { border-color: var(--primary); background: #f8fbff; }
+    .card-title { font-weight: 600; font-size: 0.98rem; margin-bottom: 4px; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
+    .toggle-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 10px;
+      font-weight: 600; cursor: pointer; background: #e2e8f0; color: var(--text);
+      transition: 0.2s;
+    }
+    .card.active .toggle-btn { background: var(--primary); color: #fff; }
+    .fan-card { grid-column: span 2; }
+    .speed-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    .speed-btn {
+      padding: 12px 0; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      background: #fff; font-weight: 700; cursor: pointer; color: var(--text);
+    }
+    .speed-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Room Automation</h1>
+      <p><span class="status-dot"></span><span id="connStatus">Connecting to Cloud...</span></p>
+    </header>
+
+    <div class="grid">
+      <div class="card" id="card-light1">
+        <div class="card-title">LED Light 1</div>
+        <div class="card-sub">22W Ceiling Light</div>
+        <button class="toggle-btn" onclick="toggleDevice('light1')">OFF</button>
+      </div>
+
+      <div class="card" id="card-light2">
+        <div class="card-title">LED Light 2</div>
+        <div class="card-sub">22W Ceiling Light</div>
+        <button class="toggle-btn" onclick="toggleDevice('light2')">OFF</button>
+      </div>
+
+      <div class="card" id="card-light3">
+        <div class="card-title">Night / Warm LED</div>
+        <div class="card-sub">9W LED Light</div>
+        <button class="toggle-btn" onclick="toggleDevice('light3')">OFF</button>
+      </div>
+
+      <div class="card" id="card-socket">
+        <div class="card-title">Power Socket</div>
+        <div class="card-sub">Auxiliary Outlet</div>
+        <button class="toggle-btn" onclick="toggleDevice('socket')">OFF</button>
+      </div>
+
+      <div class="card fan-card" id="card-fan">
+        <div class="card-title">Crompton Ceiling Fan</div>
+        <div class="card-sub" id="fanLabel">Speed: OFF</div>
+        <div class="speed-row">
+          <button class="speed-btn" id="spd-0" onclick="setFanSpeed(0)">OFF</button>
+          <button class="speed-btn" id="spd-1" onclick="setFanSpeed(1)">1</button>
+          <button class="speed-btn" id="spd-2" onclick="setFanSpeed(2)">2</button>
+          <button class="speed-btn" id="spd-3" onclick="setFanSpeed(3)">3</button>
+          <button class="speed-btn" id="spd-4" onclick="setFanSpeed(4)">4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase App & Realtime Database SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // REPLACE WITH YOUR FIREBASE PROJECT CONFIG
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const roomRef = ref(db, "room1");
+
+    let currentState = { light1: 0, light2: 0, light3: 0, socket: 0, fanSpeed: 0 };
+
+    onValue(roomRef, (snapshot) => {
+      document.getElementById("connStatus").innerText = "Online • Synced";
+      if (snapshot.exists()) {
+        currentState = { ...currentState, ...snapshot.val() };
+        renderUI();
+      } else {
+        update(roomRef, currentState);
+      }
+    });
+
+    function renderUI() {
+      ["light1", "light2", "light3", "socket"].forEach((key) => {
+        const card = document.getElementById(`card-${key}`);
+        const btn = card.querySelector(".toggle-btn");
+        const isOn = currentState[key] === 1;
+        card.classList.toggle("active", isOn);
+        btn.innerText = isOn ? "ON" : "OFF";
+      });
+
+      const spd = currentState.fanSpeed || 0;
+      document.getElementById("card-fan").classList.toggle("active", spd > 0);
+      const labels = ["OFF", "Speed 1 (Low)", "Speed 2 (Med)", "Speed 3 (High)", "Speed 4 (Full)"];
+      document.getElementById("fanLabel").innerText = labels[spd] || "OFF";
+
+      for (let i = 0; i <= 4; i++) {
+        document.getElementById(`spd-${i}`).classList.toggle("active", spd === i);
+      }
+    }
+
+    window.toggleDevice = (key) => {
+      const nextVal = currentState[key] === 1 ? 0 : 1;
+      update(roomRef, { [key]: nextVal });
+    };
+
+    window.setFanSpeed = (speed) => {
+      update(roomRef, { fanSpeed: speed });
+    };
+  </script>
+</body>
+</html>
