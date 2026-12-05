@@ -106,7 +106,7 @@
       padding: 12px;
     }
 
-    .btn-shutdown {
+    .btn-turn off {
       background: var(--danger);
       color: #fff;
       flex: 1;
@@ -234,14 +234,14 @@
         <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
       </div>
       <div id="voice-transcript" class="transcript-box">
-        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels shutdown")
+        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels turn off")
       </div>
     </div>
 
     <!-- Quick Master Actions -->
     <div class="master-row">
       <button class="btn btn-all-on" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
-      <button class="btn btn-shutdown" onclick="fullChannelsShutdown()">🛑 Full Channels Shutdown</button>
+      <button class="btn btn-turn off" onclick="fullChannelsturn off()">🛑 Full Channels turn off</button>
     </div>
 
     <!-- Manual Switches -->
@@ -287,7 +287,7 @@
     </div>
 
     <div class="card hints">
-      <strong>Voice Commands:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels shutdown".
+      <strong>Voice Commands:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels turn off".
     </div>
   </div>
 
@@ -358,7 +358,7 @@
       });
     }
 
-    function fullChannelsShutdown() {
+    function fullChannelsturn off() {
       roomRef.update({
         light1: 0,
         light2: 0,
@@ -399,9 +399,9 @@
         return;
       }
 
-      if (cmd.includes('full channel shutdown') || cmd.includes('full channels shutdown') || cmd.includes('shutdown') || cmd.includes('all off') || cmd.includes('all channels off')) {
-        fullChannelsShutdown();
-        setVoiceStatus('✅ Voice: Full Channels Shutdown');
+      if (cmd.includes('full channel turn off') || cmd.includes('full channels turn off') || cmd.includes('turn off') || cmd.includes('all off') || cmd.includes('all channels off')) {
+        fullChannelsturn off();
+        setVoiceStatus('✅ Voice: Full Channels turn off');
         return;
       }
 
