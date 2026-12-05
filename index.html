@@ -1,32 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Room Control — FlexoraHome</title>
   <title>RRS FlexoraHub — Room Voice & Manual Control</title>
   <style>
     :root {
       --primary: #0340ab;
       --primary-light: #e8f0fe;
-      --bg: #f4f7fb;
       --bg: #f5f8fc;
       --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 480px; margin: 0 auto; }
-    header {
-      background: var(--primary); color: #fff; padding: 20px;
-      border-radius: 16px; margin-bottom: 20px; box-shadow: 0 6px 18px rgba(3,64,171,0.2);
-    }
-    header h1 { margin: 0; font-size: 1.35rem; }
-    header p { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.9; }
-    .status-dot {
-      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-      background: #4ade80; margin-right: 6px;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
       --text: #162238;
       --muted: #5b6b82;
       --success: #137333;
@@ -70,9 +53,6 @@
     }
 
     .card {
-      background: var(--card); border-radius: 16px; padding: 18px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.2s;
-      border: 2px solid transparent;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -93,9 +73,6 @@
       color: var(--primary);
       font-size: 15px;
     }
-    .card.active { border-color: var(--primary); background: #f8fbff; }
-    .card-title { font-weight: 600; font-size: 0.98rem; margin-bottom: 4px; }
-    .card-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
 
     .voice-status {
       font-size: 12.5px;
@@ -191,9 +168,6 @@
     }
 
     .toggle-btn {
-      width: 100%; padding: 10px; border: none; border-radius: 10px;
-      font-weight: 600; cursor: pointer; background: #e2e8f0; color: var(--text);
-      transition: 0.2s;
       width: 100%;
       padding: 9px;
       border-radius: 8px;
@@ -208,12 +182,6 @@
       background: var(--primary);
       color: #fff;
     }
-    .card.active .toggle-btn { background: var(--primary); color: #fff; }
-    .fan-card { grid-column: span 2; }
-    .speed-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-    .speed-btn {
-      padding: 12px 0; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      background: #fff; font-weight: 700; cursor: pointer; color: var(--text);
 
     .fan-buttons {
       display: grid;
@@ -221,8 +189,6 @@
       gap: 6px;
       margin-top: 8px;
     }
-    .speed-btn.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
 
     .fan-btn {
       padding: 10px 4px;
@@ -253,26 +219,11 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>Room Automation</h1>
-      <p><span class="status-dot"></span><span id="connStatus">Connecting to Cloud...</span></p>
-    </header>
-
-    <div class="grid">
-      <div class="card" id="card-light1">
-        <div class="card-title">LED Light 1</div>
-        <div class="card-sub">22W Ceiling Light</div>
-        <button class="toggle-btn" onclick="toggleDevice('light1')">OFF</button>
-      </div>
     <div class="header">
       <h1>Room 1 Smart Controller</h1>
       <p>Voice + Manual Controls synced with Firebase (/room1)</p>
     </div>
 
-      <div class="card" id="card-light2">
-        <div class="card-title">LED Light 2</div>
-        <div class="card-sub">22W Ceiling Light</div>
-        <button class="toggle-btn" onclick="toggleDevice('light2')">OFF</button>
     <!-- Default-ON Voice Control -->
     <div class="card">
       <div class="voice-top">
@@ -282,21 +233,11 @@
         </div>
         <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
       </div>
-
-      <div class="card" id="card-light3">
-        <div class="card-title">Night / Warm LED</div>
-        <div class="card-sub">9W LED Light</div>
-        <button class="toggle-btn" onclick="toggleDevice('light3')">OFF</button>
       <div id="voice-transcript" class="transcript-box">
         Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels shutdown")
       </div>
     </div>
 
-      <div class="card" id="card-socket">
-        <div class="card-title">Power Socket</div>
-        <div class="card-sub">Auxiliary Outlet</div>
-        <button class="toggle-btn" onclick="toggleDevice('socket')">OFF</button>
-      </div>
     <!-- Quick Master Actions -->
     <div class="master-row">
       <button class="btn btn-all-on" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
@@ -319,15 +260,6 @@
           <button id="btn-light2" class="toggle-btn" onclick="toggleChannel('light2')">Toggle</button>
         </div>
 
-      <div class="card fan-card" id="card-fan">
-        <div class="card-title">Crompton Ceiling Fan</div>
-        <div class="card-sub" id="fanLabel">Speed: OFF</div>
-        <div class="speed-row">
-          <button class="speed-btn" id="spd-0" onclick="setFanSpeed(0)">OFF</button>
-          <button class="speed-btn" id="spd-1" onclick="setFanSpeed(1)">1</button>
-          <button class="speed-btn" id="spd-2" onclick="setFanSpeed(2)">2</button>
-          <button class="speed-btn" id="spd-3" onclick="setFanSpeed(3)">3</button>
-          <button class="speed-btn" id="spd-4" onclick="setFanSpeed(4)">4</button>
         <div class="device-tile">
           <div class="device-name">Light 3 (9W Warm)</div>
           <div id="state-light3" class="device-state">OFF</div>
@@ -359,20 +291,6 @@
     </div>
   </div>
 
-  <!-- Firebase App & Realtime Database SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAsVWokaLRo2y4pZXHVZ6e2Ts5lv5JVhPM",
-      authDomain: "flexorahome-rrs.firebaseapp.com",
-      databaseURL: "https://flexorahome-rrs-default-rtdb.firebaseio.com",
-      projectId: "flexorahome-rrs",
-      storageBucket: "flexorahome-rrs.firebasestorage.app",
-      messagingSenderId: "816553479661",
-      appId: "1:816553479661:web:7adf5db87a9844dde82be4",
-      measurementId: "G-6EHVL303YJ"
   <script>
     firebase.initializeApp({
       databaseURL: "https://flexorahome-rrs-default-rtdb.firebaseio.com"
@@ -388,9 +306,6 @@
       fanSpeed: 0
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const roomRef = ref(db, "room1");
     function renderUI() {
       ['light1', 'light2', 'light3', 'socket'].forEach((key) => {
         const isOn = Number(roomState[key]) === 1;
@@ -402,18 +317,10 @@
         btnEl.innerText = isOn ? 'Turn OFF' : 'Turn ON';
       });
 
-    let currentState = { light1: 0, light2: 0, light3: 0, socket: 0, fanSpeed: 0 };
       const spd = Number(roomState.fanSpeed) || 0;
       const fanNames = ['0 (OFF)', '1 (2.2µF)', '2 (3.3µF)', '3 (2.2+3.3µF)', '4 (Direct Full)'];
       document.getElementById('fan-label').innerText = fanNames[spd] || (spd + '');
 
-    onValue(roomRef, (snapshot) => {
-      document.getElementById("connStatus").innerText = "Online • Synced";
-      if (snapshot.exists()) {
-        currentState = { ...currentState, ...snapshot.val() };
-        renderUI();
-      } else {
-        update(roomRef, currentState);
       for (let i = 0; i <= 4; i++) {
         document.getElementById('fan-' + i).classList.toggle('active', i === spd);
       }
@@ -431,13 +338,6 @@
       renderUI();
     });
 
-    function renderUI() {
-      ["light1", "light2", "light3", "socket"].forEach((key) => {
-        const card = document.getElementById(`card-${key}`);
-        const btn = card.querySelector(".toggle-btn");
-        const isOn = currentState[key] === 1;
-        card.classList.toggle("active", isOn);
-        btn.innerText = isOn ? "ON" : "OFF";
     // Manual actions
     function toggleChannel(key) {
       const nextVal = Number(roomState[key]) === 1 ? 0 : 1;
@@ -468,18 +368,12 @@
       });
     }
 
-      const spd = currentState.fanSpeed || 0;
-      document.getElementById("card-fan").classList.toggle("active", spd > 0);
-      const labels = ["OFF", "Speed 1 (Low)", "Speed 2 (Med)", "Speed 3 (High)", "Speed 4 (Full)"];
-      document.getElementById("fanLabel").innerText = labels[spd] || "OFF";
     // Voice recognition (Default ON)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let micWantedOn = true;
     let isRunning = false;
 
-      for (let i = 0; i <= 4; i++) {
-        document.getElementById(`spd-${i}`).classList.toggle("active", spd === i);
     function setVoiceStatus(msg) {
       document.getElementById('voice-status').innerText = msg;
     }
@@ -495,17 +389,10 @@
       }
     }
 
-    window.toggleDevice = (key) => {
-      const nextVal = currentState[key] === 1 ? 0 : 1;
-      update(roomRef, { [key]: nextVal });
-    };
     function executeVoiceCommand(rawText) {
       const cmd = rawText.toLowerCase().trim();
       document.getElementById('voice-transcript').innerText = '🗣️ Heard: "' + rawText + '"';
 
-    window.setFanSpeed = (speed) => {
-      update(roomRef, { fanSpeed: speed });
-    };
       if (cmd.includes('full channel on') || cmd.includes('full channels on') || cmd.includes('all channels on') || cmd.includes('all on')) {
         fullChannelsOn();
         setVoiceStatus('✅ Voice: Full Channels ON');
