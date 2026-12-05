@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Room Control</title>
+  <title>Smart Room Control — FlexoraHome</title>
   <style>
     :root {
       --primary: #0340ab;
@@ -21,7 +21,7 @@
       border-radius: 16px; margin-bottom: 20px; box-shadow: 0 6px 18px rgba(3,64,171,0.2);
     }
     header h1 { margin: 0; font-size: 1.35rem; }
-    header p { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    header p { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.9; }
     .status-dot {
       display: inline-block; width: 9px; height: 9px; border-radius: 50%;
       background: #4ade80; margin-right: 6px;
@@ -103,15 +103,15 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // REPLACE WITH YOUR FIREBASE PROJECT CONFIG
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyAsVWokaLRo2y4pZXHVZ6e2Ts5lv5JVhPM",
+      authDomain: "flexorahome-rrs.firebaseapp.com",
+      databaseURL: "https://flexorahome-rrs-default-rtdb.firebaseio.com",
+      projectId: "flexorahome-rrs",
+      storageBucket: "flexorahome-rrs.firebasestorage.app",
+      messagingSenderId: "816553479661",
+      appId: "1:816553479661:web:7adf5db87a9844dde82be4",
+      measurementId: "G-6EHVL303YJ"
     };
 
     const app = initializeApp(firebaseConfig);
