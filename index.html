@@ -485,7 +485,7 @@
 
       <div class="no-motion-bar">
         <span id="no-motion-label">No Motion Elapsed:</span>
-        <span id="no-motion-timer" class="no-motion-timer">0s / 50s</span>
+        <span id="no-motion-timer" class="no-motion-timer">0s / 100s</span>
       </div>
 
       <div class="pir-row">
@@ -527,7 +527,7 @@
     const roomRef = db.ref('/room1');
     const connectedRef = db.ref('.info/connected');
 
-    const NO_MOTION_TIMEOUT_SEC = 50;
+    const NO_MOTION_TIMEOUT_SEC = 100;
 
     const roomState = {
       light1: 0,
