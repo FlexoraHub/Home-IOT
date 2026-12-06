@@ -379,38 +379,6 @@
       <button class="btn btn-shutdown" onclick="fullChannelsTurnOff()">🛑 Full Channels Turn OFF</button>
     </div>
 
-    <!-- PIR Switch & Active Timer Window -->
-    <div class="card">
-      <div class="section-title">
-        <span>PIR Sensor & Timer Control</span>
-        <span id="pir-window-badge" class="badge">Checking Time...</span>
-      </div>
-
-      <div class="pir-row">
-        <div>
-          <div class="device-name">PIR Auto Switch (Light 1)</div>
-          <div id="pir-status-text" class="pir-desc">Waiting for status...</div>
-        </div>
-        <button id="btn-pir" class="btn btn-primary" onclick="togglePirSwitch()">PIR ON</button>
-      </div>
-
-      <div class="timer-grid">
-        <div class="time-box">
-          <label for="pir-start-time">PIR Active Start Time</label>
-          <input id="pir-start-time" type="time" value="06:00" onchange="savePirTimer()" />
-        </div>
-        <div class="time-box">
-          <label for="pir-end-time">PIR Active End Time</label>
-          <input id="pir-end-time" type="time" value="22:00" onchange="savePirTimer()" />
-        </div>
-      </div>
-
-      <div class="timer-actions">
-        <span id="pir-clock-info" class="timer-note">Current Time: --:--</span>
-        <button class="btn btn-primary" type="button" onclick="savePirTimer()">Save Timer</button>
-      </div>
-    </div>
-
     <!-- Manual Switches -->
     <div class="card">
       <div class="section-title">Manual Switches</div>
@@ -450,6 +418,38 @@
         <button id="fan-2" class="fan-btn" onclick="setFanSpeed(2)">S2</button>
         <button id="fan-3" class="fan-btn" onclick="setFanSpeed(3)">S3</button>
         <button id="fan-4" class="fan-btn" onclick="setFanSpeed(4)">FULL</button>
+      </div>
+    </div>
+
+    <!-- PIR Switch & Active Timer Window (After Fan Speed) -->
+    <div class="card">
+      <div class="section-title">
+        <span>PIR Sensor & Timer Control</span>
+        <span id="pir-window-badge" class="badge">Checking Time...</span>
+      </div>
+
+      <div class="pir-row">
+        <div>
+          <div class="device-name">PIR Auto Switch (Light 1)</div>
+          <div id="pir-status-text" class="pir-desc">Waiting for status...</div>
+        </div>
+        <button id="btn-pir" class="btn btn-primary" onclick="togglePirSwitch()">PIR ON</button>
+      </div>
+
+      <div class="timer-grid">
+        <div class="time-box">
+          <label for="pir-start-time">PIR Active Start Time</label>
+          <input id="pir-start-time" type="time" value="06:00" onchange="savePirTimer()" />
+        </div>
+        <div class="time-box">
+          <label for="pir-end-time">PIR Active End Time</label>
+          <input id="pir-end-time" type="time" value="22:00" onchange="savePirTimer()" />
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <span id="pir-clock-info" class="timer-note">Current Time: --:--</span>
+        <button class="btn btn-primary" type="button" onclick="savePirTimer()">Save Timer</button>
       </div>
     </div>
 
