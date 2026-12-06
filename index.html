@@ -213,8 +213,9 @@
     }
 
     .badge.motion-idle {
-      background: #f1f5f9;
-      color: var(--muted);
+      background: #fef7e0;
+      color: var(--warning);
+      border: 1px solid #f6dfa0;
     }
 
     .live-dot {
@@ -223,6 +224,25 @@
       border-radius: 50%;
       background: currentColor;
       display: inline-block;
+    }
+
+    .no-motion-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8faff;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    .no-motion-timer {
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .device-grid {
@@ -463,6 +483,11 @@
         </div>
       </div>
 
+      <div class="no-motion-bar">
+        <span id="no-motion-label">No Motion Elapsed:</span>
+        <span id="no-motion-timer" class="no-motion-timer">0s / 50s</span>
+      </div>
+
       <div class="pir-row">
         <div>
           <div class="device-name">PIR Auto Switch (Light 1)</div>
@@ -502,6 +527,8 @@
     const roomRef = db.ref('/room1');
     const connectedRef = db.ref('.info/connected');
 
+    const NO_MOTION_TIMEOUT_SEC = 50;
+
     const roomState = {
       light1: 0,
       light2: 0,
@@ -517,6 +544,43 @@
 
     let isFirebaseConnected = false;
     let syncTimeout = null;
+    let noMotionSinceMs = null;
+
+    function updateNoMotionCounterDisplay() {
+      const labelEl = document.getElementById('no-motion-label');
+      const timerEl = document.getElementById('no-motion-timer');
+
+      if (Number(roomState.pirMotion) === 1) {
+        labelEl.innerText = 'Motion Active — Timer Reset:';
+        timerEl.innerText = `0s / ${NO_MOTION_TIMEOUT_SEC}s`;
+        return;
+      }
+
+      if (noMotionSinceMs === null) {
+        labelEl.innerText = 'No Motion Elapsed:';
+        timerEl.innerText = `0s / ${NO_MOTION_TIMEOUT_SEC}s`;
+        return;
+      }
+
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - noMotionSinceMs) / 1000));
+      labelEl.innerText = 'No Motion Elapsed:';
+      timerEl.innerText = `${elapsedSec}s / ${NO_MOTION_TIMEOUT_SEC}s`;
+    }
+
+    function setPirMotionState(newMotionVal) {
+      const cleanMotion = Number(newMotionVal) === 1 ? 1 : 0;
+      const prevMotion = Number(roomState.pirMotion) === 1 ? 1 : 0;
+      roomState.pirMotion = cleanMotion;
+
+      if (cleanMotion === 1) {
+        noMotionSinceMs = null;
+      } else if (prevMotion === 1 || noMotionSinceMs === null) {
+        noMotionSinceMs = Date.now();
+      }
+
+      renderMotionBadge();
+      updateNoMotionCounterDisplay();
+    }
 
     function setSyncIndicator(mode, label) {
       const pill = document.getElementById('sync-pill');
@@ -646,6 +710,7 @@
       document.getElementById('pir-start-time').value = roomState.pirStartTime;
       document.getElementById('pir-end-time').value = roomState.pirEndTime;
       renderMotionBadge();
+      updateNoMotionCounterDisplay();
       evaluatePirSchedule();
     }
 
@@ -659,7 +724,9 @@
       if (data.socket !== undefined) roomState.socket = Number(data.socket);
       if (data.fanSpeed !== undefined) roomState.fanSpeed = Number(data.fanSpeed);
       if (data.pirEnabled !== undefined) roomState.pirEnabled = Number(data.pirEnabled);
-      if (data.pirMotion !== undefined) roomState.pirMotion = Number(data.pirMotion);
+      if (data.pirMotion !== undefined) {
+        setPirMotionState(data.pirMotion);
+      }
       if (data.pirStartTime) {
         roomState.pirStartTime = String(data.pirStartTime);
         localStorage.setItem('pirStartTime', roomState.pirStartTime);
@@ -903,6 +970,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderUI();
       initVoice();
+      setInterval(updateNoMotionCounterDisplay, 1000);
       setInterval(evaluatePirSchedule, 15000);
     });
 
