@@ -14,6 +14,7 @@
       --muted: #5b6b82;
       --success: #137333;
       --danger: #c5221f;
+      --warning: #b06000;
       --border: #d7e3f4;
     }
 
@@ -28,7 +29,7 @@
     }
 
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
@@ -38,6 +39,10 @@
       padding: 16px 18px;
       border-radius: 14px;
       margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .header h1 {
@@ -50,6 +55,37 @@
       margin: 4px 0 0;
       font-size: 12.5px;
       opacity: 0.9;
+    }
+
+    /* Firebase Cloud Sync Indicator */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    .sync-pill.syncing .sync-dot {
+      background: #facc15;
+    }
+
+    .sync-pill.offline .sync-dot {
+      background: #ff6b6b;
     }
 
     .card {
@@ -134,6 +170,29 @@
       font-weight: 700;
       color: var(--primary);
       margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge.active-win {
+      background: #e6f4ea;
+      color: var(--success);
+    }
+
+    .badge.inactive-win {
+      background: #fce8e6;
+      color: var(--danger);
     }
 
     .device-grid {
@@ -206,10 +265,80 @@
       color: #fff;
     }
 
+    /* PIR Control & Timer Section */
+    .pir-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pir-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .time-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafcff;
+    }
+
+    .time-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .time-box input[type="time"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #c6d6ee;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     .hints {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 480px) {
+      .device-grid, .timer-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        flex-direction: column;
+      }
     }
   </style>
 
@@ -220,8 +349,14 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>Room 1 Smart Controller</h1>
-      <p>Voice + Manual Controls synced with Firebase (/room1)</p>
+      <div>
+        <h1>Room 1 Smart Controller</h1>
+        <p>Voice + Manual + PIR Timer synced with Firebase (/room1)</p>
+      </div>
+      <div id="sync-pill" class="sync-pill syncing">
+        <span class="sync-dot"></span>
+        <span id="sync-text">Connecting...</span>
+      </div>
     </div>
 
     <!-- Default-ON Voice Control -->
@@ -234,14 +369,46 @@
         <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
       </div>
       <div id="voice-transcript" class="transcript-box">
-        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels shutdown")
+        Heard: — (Say "LED one on", "Panel one on", "Full channels on", "Full channels turn off")
       </div>
     </div>
 
     <!-- Quick Master Actions -->
     <div class="master-row">
       <button class="btn btn-all-on" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
-      <button class="btn btn-shutdown" onclick="fullChannelsShutdown()">🛑 Full Channels Shutdown</button>
+      <button class="btn btn-shutdown" onclick="fullChannelsTurnOff()">🛑 Full Channels Turn OFF</button>
+    </div>
+
+    <!-- PIR Switch & Active Timer Window -->
+    <div class="card">
+      <div class="section-title">
+        <span>PIR Sensor & Timer Control</span>
+        <span id="pir-window-badge" class="badge">Checking Time...</span>
+      </div>
+
+      <div class="pir-row">
+        <div>
+          <div class="device-name">PIR Auto Switch (Light 1)</div>
+          <div id="pir-status-text" class="pir-desc">Waiting for status...</div>
+        </div>
+        <button id="btn-pir" class="btn btn-primary" onclick="togglePirSwitch()">PIR ON</button>
+      </div>
+
+      <div class="timer-grid">
+        <div class="time-box">
+          <label for="pir-start-time">PIR Active Start Time</label>
+          <input id="pir-start-time" type="time" value="06:00" onchange="savePirTimer()" />
+        </div>
+        <div class="time-box">
+          <label for="pir-end-time">PIR Active End Time</label>
+          <input id="pir-end-time" type="time" value="22:00" onchange="savePirTimer()" />
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <span id="pir-clock-info" class="timer-note">Current Time: --:--</span>
+        <button class="btn btn-primary" type="button" onclick="savePirTimer()">Save Timer</button>
+      </div>
     </div>
 
     <!-- Manual Switches -->
@@ -249,25 +416,25 @@
       <div class="section-title">Manual Switches</div>
       <div class="device-grid">
         <div class="device-tile">
-          <div class="device-name">Light 1 (22W)</div>
+          <div class="device-name">LED 1 (Light 1 - 22W)</div>
           <div id="state-light1" class="device-state">OFF</div>
           <button id="btn-light1" class="toggle-btn" onclick="toggleChannel('light1')">Toggle</button>
         </div>
 
         <div class="device-tile">
-          <div class="device-name">Light 2 (22W)</div>
+          <div class="device-name">LED 2 (Light 2 - 22W)</div>
           <div id="state-light2" class="device-state">OFF</div>
           <button id="btn-light2" class="toggle-btn" onclick="toggleChannel('light2')">Toggle</button>
         </div>
 
         <div class="device-tile">
-          <div class="device-name">Light 3 (9W Warm)</div>
+          <div class="device-name">LED 3 (9W Warm)</div>
           <div id="state-light3" class="device-state">OFF</div>
           <button id="btn-light3" class="toggle-btn" onclick="toggleChannel('light3')">Toggle</button>
         </div>
 
         <div class="device-tile">
-          <div class="device-name">Power Socket</div>
+          <div class="device-name">Panel 1 (Power Socket)</div>
           <div id="state-socket" class="device-state">OFF</div>
           <button id="btn-socket" class="toggle-btn" onclick="toggleChannel('socket')">Toggle</button>
         </div>
@@ -287,7 +454,7 @@
     </div>
 
     <div class="card hints">
-      <strong>Voice Commands:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels shutdown".
+      <strong>Voice Commands:</strong> "LED one on/off", "LED two on/off", "LED three on/off", "Panel one on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels turn off".
     </div>
   </div>
 
@@ -296,15 +463,113 @@
       databaseURL: "https://flexorahome-rrs-default-rtdb.firebaseio.com"
     });
 
-    const roomRef = firebase.database().ref('/room1');
+    const db = firebase.database();
+    const roomRef = db.ref('/room1');
+    const connectedRef = db.ref('.info/connected');
 
     const roomState = {
       light1: 0,
       light2: 0,
       light3: 0,
       socket: 0,
-      fanSpeed: 0
+      fanSpeed: 0,
+      pirEnabled: 1,
+      pirStartTime: localStorage.getItem('pirStartTime') || '06:00',
+      pirEndTime: localStorage.getItem('pirEndTime') || '22:00',
+      pirWindowActive: 1
     };
+
+    let isFirebaseConnected = false;
+    let syncTimeout = null;
+
+    function setSyncIndicator(mode, label) {
+      const pill = document.getElementById('sync-pill');
+      const text = document.getElementById('sync-text');
+      pill.classList.remove('syncing', 'offline');
+      if (mode === 'syncing') pill.classList.add('syncing');
+      if (mode === 'offline') pill.classList.add('offline');
+      text.innerText = label;
+    }
+
+    function pushToFirebase(payload) {
+      setSyncIndicator('syncing', 'Syncing...');
+      roomRef.update(payload).then(() => {
+        clearTimeout(syncTimeout);
+        syncTimeout = setTimeout(() => {
+          setSyncIndicator(
+            isFirebaseConnected ? 'online' : 'offline',
+            isFirebaseConnected ? 'Synced' : 'Offline'
+          );
+        }, 450);
+      }).catch(() => {
+        setSyncIndicator('offline', 'Sync Error');
+      });
+    }
+
+    connectedRef.on('value', (snap) => {
+      isFirebaseConnected = Boolean(snap.val());
+      setSyncIndicator(
+        isFirebaseConnected ? 'online' : 'offline',
+        isFirebaseConnected ? 'Synced' : 'Offline'
+      );
+    });
+
+    function parseMinutes(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function isNowWithinWindow(startStr, endStr) {
+      const startMin = parseMinutes(startStr);
+      const endMin = parseMinutes(endStr);
+      if (startMin === null || endMin === null) return true;
+
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      if (startMin === endMin) return true;
+      if (startMin < endMin) {
+        return nowMin >= startMin && nowMin < endMin;
+      }
+      // Overnight window (e.g. 20:00 to 06:00)
+      return nowMin >= startMin || nowMin < endMin;
+    }
+
+    function evaluatePirSchedule() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('pir-clock-info').innerText = `Current Time: ${hh}:${mm} | Window: ${roomState.pirStartTime} - ${roomState.pirEndTime}`;
+
+      const inWindow = isNowWithinWindow(roomState.pirStartTime, roomState.pirEndTime);
+      const badge = document.getElementById('pir-window-badge');
+
+      if (inWindow) {
+        badge.innerText = 'Timer Window: ACTIVE';
+        badge.className = 'badge active-win';
+      } else {
+        badge.innerText = 'Timer Window: PAUSED';
+        badge.className = 'badge inactive-win';
+      }
+
+      const effectiveActive = (Number(roomState.pirEnabled) === 1 && inWindow) ? 1 : 0;
+      const pirStatusEl = document.getElementById('pir-status-text');
+
+      if (Number(roomState.pirEnabled) === 0) {
+        pirStatusEl.innerText = 'PIR Switch is OFF (Manual & Voice only)';
+      } else if (!inWindow) {
+        pirStatusEl.innerText = 'Outside Timer Window — PIR deactivated; Manual & Voice active';
+      } else {
+        pirStatusEl.innerText = 'Active — Detects motion & controls LED 1 automatically';
+      }
+
+      if (Number(roomState.pirWindowActive) !== effectiveActive) {
+        roomState.pirWindowActive = effectiveActive;
+        pushToFirebase({ pirWindowActive: effectiveActive });
+      }
+    }
 
     function renderUI() {
       ['light1', 'light2', 'light3', 'socket'].forEach((key) => {
@@ -324,6 +589,15 @@
       for (let i = 0; i <= 4; i++) {
         document.getElementById('fan-' + i).classList.toggle('active', i === spd);
       }
+
+      const pirOn = Number(roomState.pirEnabled) === 1;
+      const pirBtn = document.getElementById('btn-pir');
+      pirBtn.innerText = pirOn ? 'PIR ON' : 'PIR OFF';
+      pirBtn.className = pirOn ? 'btn btn-primary' : 'btn btn-danger';
+
+      document.getElementById('pir-start-time').value = roomState.pirStartTime;
+      document.getElementById('pir-end-time').value = roomState.pirEndTime;
+      evaluatePirSchedule();
     }
 
     // Live sync from Firebase RTDB
@@ -335,21 +609,31 @@
       if (data.light3 !== undefined) roomState.light3 = Number(data.light3);
       if (data.socket !== undefined) roomState.socket = Number(data.socket);
       if (data.fanSpeed !== undefined) roomState.fanSpeed = Number(data.fanSpeed);
+      if (data.pirEnabled !== undefined) roomState.pirEnabled = Number(data.pirEnabled);
+      if (data.pirStartTime) {
+        roomState.pirStartTime = String(data.pirStartTime);
+        localStorage.setItem('pirStartTime', roomState.pirStartTime);
+      }
+      if (data.pirEndTime) {
+        roomState.pirEndTime = String(data.pirEndTime);
+        localStorage.setItem('pirEndTime', roomState.pirEndTime);
+      }
+      if (data.pirWindowActive !== undefined) roomState.pirWindowActive = Number(data.pirWindowActive);
       renderUI();
     });
 
-    // Manual actions
+    // Manual & PIR actions
     function toggleChannel(key) {
       const nextVal = Number(roomState[key]) === 1 ? 0 : 1;
-      roomRef.update({ [key]: nextVal });
+      pushToFirebase({ [key]: nextVal });
     }
 
     function setFanSpeed(speed) {
-      roomRef.update({ fanSpeed: Number(speed) });
+      pushToFirebase({ fanSpeed: Number(speed) });
     }
 
     function fullChannelsOn() {
-      roomRef.update({
+      pushToFirebase({
         light1: 1,
         light2: 1,
         light3: 1,
@@ -358,13 +642,44 @@
       });
     }
 
-    function fullChannelsShutdown() {
-      roomRef.update({
+    function fullChannelsTurnOff() {
+      pushToFirebase({
         light1: 0,
         light2: 0,
         light3: 0,
         socket: 0,
         fanSpeed: 0
+      });
+    }
+
+    function togglePirSwitch() {
+      const nextPir = Number(roomState.pirEnabled) === 1 ? 0 : 1;
+      roomState.pirEnabled = nextPir;
+      const inWindow = isNowWithinWindow(roomState.pirStartTime, roomState.pirEndTime);
+      const effectiveActive = (nextPir === 1 && inWindow) ? 1 : 0;
+      roomState.pirWindowActive = effectiveActive;
+      renderUI();
+      pushToFirebase({
+        pirEnabled: nextPir,
+        pirWindowActive: effectiveActive
+      });
+    }
+
+    function savePirTimer() {
+      const startVal = document.getElementById('pir-start-time').value || '06:00';
+      const endVal = document.getElementById('pir-end-time').value || '22:00';
+      roomState.pirStartTime = startVal;
+      roomState.pirEndTime = endVal;
+      localStorage.setItem('pirStartTime', startVal);
+      localStorage.setItem('pirEndTime', endVal);
+      const inWindow = isNowWithinWindow(startVal, endVal);
+      const effectiveActive = (Number(roomState.pirEnabled) === 1 && inWindow) ? 1 : 0;
+      roomState.pirWindowActive = effectiveActive;
+      renderUI();
+      pushToFirebase({
+        pirStartTime: startVal,
+        pirEndTime: endVal,
+        pirWindowActive: effectiveActive
       });
     }
 
@@ -393,42 +708,65 @@
       const cmd = rawText.toLowerCase().trim();
       document.getElementById('voice-transcript').innerText = '🗣️ Heard: "' + rawText + '"';
 
-      if (cmd.includes('full channel on') || cmd.includes('full channels on') || cmd.includes('all channels on') || cmd.includes('all on')) {
+      if (
+        cmd.includes('full channel on') ||
+        cmd.includes('full channels on') ||
+        cmd.includes('all channels on') ||
+        cmd.includes('all on')
+      ) {
         fullChannelsOn();
         setVoiceStatus('✅ Voice: Full Channels ON');
         return;
       }
 
-      if (cmd.includes('full channel shutdown') || cmd.includes('full channels shutdown') || cmd.includes('shutdown') || cmd.includes('all off') || cmd.includes('all channels off')) {
-        fullChannelsShutdown();
-        setVoiceStatus('✅ Voice: Full Channels Shutdown');
+      if (
+        cmd.includes('full channel turn off') ||
+        cmd.includes('full channels turn off') ||
+        cmd.includes('full channel shutdown') ||
+        cmd.includes('full channels shutdown') ||
+        cmd.includes('all channels turn off') ||
+        cmd.includes('all channels off') ||
+        cmd.includes('shutdown') ||
+        cmd.includes('all off')
+      ) {
+        fullChannelsTurnOff();
+        setVoiceStatus('✅ Voice: Full Channels Turn OFF');
         return;
       }
 
-      if (cmd.includes('light 1') || cmd.includes('light one')) {
-        roomRef.update({ light1: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 1 OFF' : '✅ Voice: Light 1 ON');
+      // LED 1
+      if (cmd.includes('led 1') || cmd.includes('led one') || cmd.includes('led won') || cmd.includes('light 1') || cmd.includes('light one')) {
+        const isOff = cmd.includes('off');
+        pushToFirebase({ light1: isOff ? 0 : 1 });
+        setVoiceStatus(isOff ? '✅ Voice: LED One OFF' : '✅ Voice: LED One ON');
         return;
       }
 
-      if (cmd.includes('light 2') || cmd.includes('light two') || cmd.includes('light to')) {
-        roomRef.update({ light2: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 2 OFF' : '✅ Voice: Light 2 ON');
+      // LED 2
+      if (cmd.includes('led 2') || cmd.includes('led two') || cmd.includes('led to') || cmd.includes('light 2') || cmd.includes('light two')) {
+        const isOff = cmd.includes('off');
+        pushToFirebase({ light2: isOff ? 0 : 1 });
+        setVoiceStatus(isOff ? '✅ Voice: LED Two OFF' : '✅ Voice: LED Two ON');
         return;
       }
 
-      if (cmd.includes('light 3') || cmd.includes('light three')) {
-        roomRef.update({ light3: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 3 OFF' : '✅ Voice: Light 3 ON');
+      // LED 3
+      if (cmd.includes('led 3') || cmd.includes('led three') || cmd.includes('light 3') || cmd.includes('light three')) {
+        const isOff = cmd.includes('off');
+        pushToFirebase({ light3: isOff ? 0 : 1 });
+        setVoiceStatus(isOff ? '✅ Voice: LED Three OFF' : '✅ Voice: LED Three ON');
         return;
       }
 
-      if (cmd.includes('socket')) {
-        roomRef.update({ socket: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Socket OFF' : '✅ Voice: Socket ON');
+      // Panel 1 (Power Socket)
+      if (cmd.includes('panel 1') || cmd.includes('panel one') || cmd.includes('panel won') || cmd.includes('socket')) {
+        const isOff = cmd.includes('off');
+        pushToFirebase({ socket: isOff ? 0 : 1 });
+        setVoiceStatus(isOff ? '✅ Voice: Panel One OFF' : '✅ Voice: Panel One ON');
         return;
       }
 
+      // Fan Speeds
       if (cmd.includes('fan')) {
         if (cmd.includes('off') || cmd.includes('stop') || cmd.includes('0') || cmd.includes('zero')) {
           setFanSpeed(0);
@@ -521,9 +859,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderUI();
       initVoice();
+      setInterval(evaluatePirSchedule, 15000);
     });
 
-    // Fallback tap if mobile browser blocks auto-start before first touch
     document.addEventListener('pointerdown', () => {
       if (micWantedOn && !isRunning && recognition) {
         safeStartMic();
