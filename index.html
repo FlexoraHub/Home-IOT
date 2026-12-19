@@ -261,6 +261,10 @@
       gap: 8px;
     }
 
+    .device-tile.full-span {
+      grid-column: 1 / -1;
+    }
+
     .device-name {
       font-weight: 700;
       font-size: 14px;
@@ -385,6 +389,9 @@
       .device-grid, .timer-grid {
         grid-template-columns: 1fr;
       }
+      .device-tile.full-span {
+        grid-column: auto;
+      }
       .header {
         flex-direction: column;
       }
@@ -418,7 +425,7 @@
         <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
       </div>
       <div id="voice-transcript" class="transcript-box">
-        Heard: — (Say "LED one on", "Panel one on", "Full channels on", "Full channels turn off")
+        Heard: — (Say "LED one on", "Panel one on", "Panel two on", "Full channels on", "Full channels turn off")
       </div>
     </div>
 
@@ -451,9 +458,15 @@
         </div>
 
         <div class="device-tile">
-          <div class="device-name">Panel 1 (Power Socket)</div>
+          <div class="device-name">Panel 1 (Power Socket 1)</div>
           <div id="state-socket" class="device-state">OFF</div>
           <button id="btn-socket" class="toggle-btn" onclick="toggleChannel('socket')">Toggle</button>
+        </div>
+
+        <div class="device-tile full-span">
+          <div class="device-name">Panel 2 (Power Socket 2)</div>
+          <div id="state-socket2" class="device-state">OFF</div>
+          <button id="btn-socket2" class="toggle-btn" onclick="toggleChannel('socket2')">Toggle</button>
         </div>
       </div>
     </div>
@@ -485,7 +498,7 @@
 
       <div class="no-motion-bar">
         <span id="no-motion-label">No Motion Elapsed:</span>
-        <span id="no-motion-timer" class="no-motion-timer">0s / 100s</span>
+        <span id="no-motion-timer" class="no-motion-timer">0s / 30s</span>
       </div>
 
       <div class="pir-row">
@@ -514,7 +527,7 @@
     </div>
 
     <div class="card hints">
-      <strong>Voice Commands:</strong> "LED one on/off", "LED two on/off", "LED three on/off", "Panel one on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels turn off".
+      <strong>Voice Commands:</strong> "LED one on/off", "LED two on/off", "LED three on/off", "Panel one on/off", "Panel two on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels turn off".
     </div>
   </div>
 
@@ -527,13 +540,14 @@
     const roomRef = db.ref('/room1');
     const connectedRef = db.ref('.info/connected');
 
-    const NO_MOTION_TIMEOUT_SEC = 100;
+    const NO_MOTION_TIMEOUT_SEC = 30;
 
     const roomState = {
       light1: 0,
       light2: 0,
       light3: 0,
       socket: 0,
+      socket2: 0,
       fanSpeed: 0,
       pirEnabled: 1,
       pirMotion: 0,
@@ -684,7 +698,7 @@
     }
 
     function renderUI() {
-      ['light1', 'light2', 'light3', 'socket'].forEach((key) => {
+      ['light1', 'light2', 'light3', 'socket', 'socket2'].forEach((key) => {
         const isOn = Number(roomState[key]) === 1;
         const stateEl = document.getElementById('state-' + key);
         const btnEl = document.getElementById('btn-' + key);
@@ -722,6 +736,7 @@
       if (data.light2 !== undefined) roomState.light2 = Number(data.light2);
       if (data.light3 !== undefined) roomState.light3 = Number(data.light3);
       if (data.socket !== undefined) roomState.socket = Number(data.socket);
+      if (data.socket2 !== undefined) roomState.socket2 = Number(data.socket2);
       if (data.fanSpeed !== undefined) roomState.fanSpeed = Number(data.fanSpeed);
       if (data.pirEnabled !== undefined) roomState.pirEnabled = Number(data.pirEnabled);
       if (data.pirMotion !== undefined) {
@@ -754,6 +769,7 @@
         light2: 1,
         light3: 1,
         socket: 1,
+        socket2: 1,
         fanSpeed: 4
       });
     }
@@ -764,6 +780,7 @@
         light2: 0,
         light3: 0,
         socket: 0,
+        socket2: 0,
         fanSpeed: 0
       });
     }
@@ -871,7 +888,14 @@
         return;
       }
 
-      if (cmd.includes('panel 1') || cmd.includes('panel one') || cmd.includes('panel won') || cmd.includes('socket')) {
+      if (cmd.includes('panel 2') || cmd.includes('panel two') || cmd.includes('panel too') || cmd.includes('socket 2') || cmd.includes('socket two')) {
+        const isOff = cmd.includes('off');
+        pushToFirebase({ socket2: isOff ? 0 : 1 });
+        setVoiceStatus(isOff ? '✅ Voice: Panel Two OFF' : '✅ Voice: Panel Two ON');
+        return;
+      }
+
+      if (cmd.includes('panel 1') || cmd.includes('panel one') || cmd.includes('panel won') || cmd.includes('socket 1') || cmd.includes('socket one') || cmd.includes('socket')) {
         const isOff = cmd.includes('off');
         pushToFirebase({ socket: isOff ? 0 : 1 });
         setVoiceStatus(isOff ? '✅ Voice: Panel One OFF' : '✅ Voice: Panel One ON');
